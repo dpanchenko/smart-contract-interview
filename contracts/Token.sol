@@ -17,7 +17,18 @@ contract Token is IERC20, IMintableToken, IDividends {
   mapping (address => uint256) public balanceOf;
   // ------------------------------------------ //
   // ----- END: DO NOT EDIT THIS SECTION ------ //  
+  // ----- END: DO NOT EDIT THIS SECTION ------ //
   // ------------------------------------------ //
+
+  // ERC-20 allowances: owner => spender => amount
+  mapping(address => mapping(address => uint256)) private allowances;
+
+  // Token holders
+  address[] private holders;                              // Array of all holders with balance > 0
+  mapping(address => uint256) private holderIndex;        // Address => 1-based index in holders array (0 = not in list)
+
+  // Dividends
+  mapping(address => uint256) private withdrawableDividends;  // Address => accumulated withdrawable dividends in wei
 
   // IERC20
 
