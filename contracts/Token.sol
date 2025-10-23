@@ -16,7 +16,6 @@ contract Token is IERC20, IMintableToken, IDividends {
   string public symbol = "TEST";
   mapping (address => uint256) public balanceOf;
   // ------------------------------------------ //
-  // ----- END: DO NOT EDIT THIS SECTION ------ //  
   // ----- END: DO NOT EDIT THIS SECTION ------ //
   // ------------------------------------------ //
 
@@ -33,7 +32,7 @@ contract Token is IERC20, IMintableToken, IDividends {
   // IERC20
 
   function allowance(address owner, address spender) external view override returns (uint256) {
-    revert();
+    return allowances[owner][spender];
   }
 
   function transfer(address to, uint256 value) external override returns (bool) {
@@ -41,7 +40,8 @@ contract Token is IERC20, IMintableToken, IDividends {
   }
 
   function approve(address spender, uint256 value) external override returns (bool) {
-    revert();
+    allowances[msg.sender][spender] = value;
+    return true;
   }
 
   function transferFrom(address from, address to, uint256 value) external override returns (bool) {
