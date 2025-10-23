@@ -64,6 +64,26 @@ contract Token is IERC20, IMintableToken, IDividends {
     }
   }
 
+  /**
+   * @dev Internal transfer function with holders list management
+   * @param from Address to transfer from
+   * @param to Address to transfer to
+   * @param value Amount to transfer
+   */
+  function _transfer(address from, address to, uint256 value) private {
+    require(balanceOf[from] >= value, "Insufficient balance");
+
+    balanceOf[from] = balanceOf[from].sub(value);
+    balanceOf[to] = balanceOf[to].add(value);
+
+    if (balanceOf[from] == 0) {
+      _removeHolder(from);
+    }
+    if (balanceOf[to] > 0) {
+      _addHolder(to);
+    }
+  }
+
   // IERC20
 
   function allowance(address owner, address spender) external view override returns (uint256) {
@@ -71,7 +91,8 @@ contract Token is IERC20, IMintableToken, IDividends {
   }
 
   function transfer(address to, uint256 value) external override returns (bool) {
-    revert();
+    _transfer(msg.sender, to, value);
+    return true;
   }
 
   function approve(address spender, uint256 value) external override returns (bool) {
@@ -80,7 +101,10 @@ contract Token is IERC20, IMintableToken, IDividends {
   }
 
   function transferFrom(address from, address to, uint256 value) external override returns (bool) {
-    revert();
+    require(allowances[from][msg.sender] >= value, "Allowance exceeded");
+    allowances[from][msg.sender] = allowances[from][msg.sender].sub(value);
+    _transfer(from, to, value);
+    return true;
   }
 
   // IMintableToken
