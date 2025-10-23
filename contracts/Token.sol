@@ -145,14 +145,23 @@ contract Token is IERC20, IMintableToken, IDividends {
   }
 
   function recordDividend() external payable override {
-    revert();
+    require(msg.value > 0, "No ETH sent");
+
+    for (uint256 i = 0; i < holders.length; i++) {
+      address holder = holders[i];
+      uint256 holderBalance = balanceOf[holder];
+      uint256 dividendAmount = msg.value.mul(holderBalance).div(totalSupply);
+      withdrawableDividends[holder] = withdrawableDividends[holder].add(dividendAmount);
+    }
   }
 
   function getWithdrawableDividend(address payee) external view override returns (uint256) {
-    revert();
+    return withdrawableDividends[payee];
   }
 
   function withdrawDividend(address payable dest) external override {
-    revert();
+    uint256 amount = withdrawableDividends[msg.sender];
+    withdrawableDividends[msg.sender] = 0;
+    dest.transfer(amount);
   }
 }
