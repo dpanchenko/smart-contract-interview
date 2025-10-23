@@ -29,6 +29,41 @@ contract Token is IERC20, IMintableToken, IDividends {
   // Dividends
   mapping(address => uint256) private withdrawableDividends;  // Address => accumulated withdrawable dividends in wei
 
+  // Helper functions for managing holders list
+
+  /**
+   * @dev Add an address to the holders list if not already present
+   * @param holder Address to add
+   */
+  function _addHolder(address holder) private {
+    if (holderIndex[holder] == 0) {
+      holders.push(holder);
+      holderIndex[holder] = holders.length;  // 1-based index
+    }
+  }
+
+  /**
+   * @dev Remove an address from the holders list using swap-and-pop
+   * @param holder Address to remove
+   */
+  function _removeHolder(address holder) private {
+    uint256 index = holderIndex[holder];
+    if (index > 0) {
+      uint256 holderArrayIndex = index - 1;  // Convert to 0-based
+      uint256 lastIndex = holders.length - 1;
+
+      // If not removing the last element, swap with last
+      if (holderArrayIndex != lastIndex) {
+        address lastHolder = holders[lastIndex];
+        holders[holderArrayIndex] = lastHolder;
+        holderIndex[lastHolder] = index;  // Update moved holder's index (1-based)
+      }
+
+      holders.pop();
+      holderIndex[holder] = 0;  // Mark as not in list
+    }
+  }
+
   // IERC20
 
   function allowance(address owner, address spender) external view override returns (uint256) {
