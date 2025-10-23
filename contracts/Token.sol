@@ -144,13 +144,29 @@ contract Token is IERC20, IMintableToken, IDividends {
     return holders[index - 1];
   }
 
+  /**
+   * @dev Records a dividend payment to all current token holders.
+   *
+   * Note on scalability: This implementation uses a push-based approach (looping through holders)
+   * as per specification requirements. For production systems with 1000+ holders, a pull-based
+   * approach (dividend-per-token like Compound/Synthetix) would be more gas-efficient, achieving
+   * O(1) complexity instead of O(n). However, this would require holders to manually claim dividends
+   * rather than receiving automatic allocation.
+   *
+   * Current implementation trades scalability for automatic distribution and specification compliance.
+   */
   function recordDividend() external payable override {
     require(msg.value > 0, "No ETH sent");
 
-    for (uint256 i = 0; i < holders.length; i++) {
+    // Gas optimization: cache storage variables in memory
+    uint256 _msgValue = msg.value;          // Cache msg.value to avoid repeated access
+    uint256 _totalSupply = totalSupply;     // Cache totalSupply (SLOAD -> MLOAD)
+    uint256 holdersLength = holders.length; // Cache array length to avoid repeated SLOAD
+
+    for (uint256 i = 0; i < holdersLength; i++) {
       address holder = holders[i];
       uint256 holderBalance = balanceOf[holder];
-      uint256 dividendAmount = msg.value.mul(holderBalance).div(totalSupply);
+      uint256 dividendAmount = _msgValue.mul(holderBalance).div(_totalSupply);
       withdrawableDividends[holder] = withdrawableDividends[holder].add(dividendAmount);
     }
   }
