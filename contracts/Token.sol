@@ -110,11 +110,25 @@ contract Token is IERC20, IMintableToken, IDividends {
   // IMintableToken
 
   function mint() external payable override {
-    revert();
+    require(msg.value > 0, "Must send ETH to mint");
+
+    balanceOf[msg.sender] = balanceOf[msg.sender].add(msg.value);
+    totalSupply = totalSupply.add(msg.value);
+
+    if (balanceOf[msg.sender] > 0) {
+      _addHolder(msg.sender);
+    }
   }
 
   function burn(address payable dest) external override {
-    revert();
+    uint256 amount = balanceOf[msg.sender];
+    require(amount > 0, "No tokens to burn");
+
+    balanceOf[msg.sender] = 0;
+    totalSupply = totalSupply.sub(amount);
+    _removeHolder(msg.sender);
+
+    dest.transfer(amount);
   }
 
   // IDividends
