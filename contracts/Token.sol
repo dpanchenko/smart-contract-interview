@@ -134,11 +134,14 @@ contract Token is IERC20, IMintableToken, IDividends {
   // IDividends
 
   function getNumTokenHolders() external view override returns (uint256) {
-    revert();
+    return holders.length;
   }
 
   function getTokenHolder(uint256 index) external view override returns (address) {
-    revert();
+    if (index == 0 || index > holders.length) {
+      return address(0);
+    }
+    return holders[index - 1];
   }
 
   function recordDividend() external payable override {
